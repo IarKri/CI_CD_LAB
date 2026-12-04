@@ -36,7 +36,7 @@ jobs:
 
       - name: Smoke test container
         run: |
-          docker run -d --name lab-site -p 8080:80 ci-cd-lab:test
+          docker run -d --name my-site -p 8080:80 my-site:v1.0
 
           for i in {1..10}; do
             if curl -fsS http://localhost:8080/ -o response.html; then
@@ -47,12 +47,12 @@ jobs:
 
           echo "Checking site content..."
 
-          grep -q "YOUR_GITHUB_USERNAME" response.html
+          grep -q "IarKri" response.html
           echo "OK"
 
       - name: Stop test container
         if: always()
-        run: docker rm -f lab-site || true
+        run: docker rm -f my-site || true
 
       - name: Check HTML lint result
         if: always()
