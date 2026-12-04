@@ -85,5 +85,5 @@ jobs:
           context: .
           push: true
           tags: |
-            ghcr.io/${{ github.repository }}:latest
-            ghcr.io/${{ github.repository }}:${{ github.sha }}
+            ghcr.io/iarkri/ci_cd_lab:latest
+            ghcr.io/iarkri/ci_cd_lab:${{ github.sha }}
