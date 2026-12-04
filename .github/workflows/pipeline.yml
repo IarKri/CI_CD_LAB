@@ -1,0 +1,89 @@
+name: Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: HTML lint
+        id: html_lint
+        continue-on-error: true
+        run: npx --yes htmlhint index.html
+
+      - name: Build Docker image
+        run: docker build -t ci-cd-lab:test .
+
+      - name: Smoke test container
+        run: |
+          docker run -d --name lab-site -p 8080:80 ci-cd-lab:test
+
+          for i in {1..10}; do
+            if curl -fsS http://localhost:8080/ -o response.html; then
+              break
+            fi
+            sleep 2
+          done
+
+          echo "Checking site content..."
+
+          grep -q "YOUR_GITHUB_USERNAME" response.html
+          echo "OK"
+
+      - name: Stop test container
+        if: always()
+        run: docker rm -f lab-site || true
+
+      - name: Check HTML lint result
+        if: always()
+        run: |
+          if [ "${{ steps.html_lint.outcome }}" = "failure" ]; then
+            echo "HTML lint failed"
+            exit 1
+          fi
+
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:latest
+            ghcr.io/${{ github.repository }}:${{ github.sha }}
