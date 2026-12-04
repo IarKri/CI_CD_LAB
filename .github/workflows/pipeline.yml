@@ -32,7 +32,7 @@ jobs:
         run: npx --yes htmlhint index.html
 
       - name: Build Docker image
-        run: docker build -t ci-cd-lab:test .
+        run: docker build -t my-site:v1.0 .
 
       - name: Smoke test container
         run: |
