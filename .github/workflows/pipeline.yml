@@ -86,4 +86,4 @@ jobs:
           push: true
           tags: |
             ghcr.io/iarkri/ci_cd_lab:latest
-            ghcr.io/iarkri/ci_cd_lab:${{ github.sha }}
+            ghcr.io/iarkri/ci_cd_lab:${{ github.sha }} 
