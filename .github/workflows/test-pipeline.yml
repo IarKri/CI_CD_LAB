@@ -19,7 +19,7 @@ jobs:
                uses: actions/checkout@v4
             
              - name: build image
-               run: docker built -t my-site:v1.0 .
+               run: docker build -t my-site:v1.0 .
 
              - name: build container
                run: docker run -d --name my-site -p 8080:80 my-site:v1.0
