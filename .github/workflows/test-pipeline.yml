@@ -16,7 +16,7 @@ jobs:
         steps:
 
              - name: checkout repo
-               run: actions/checkout@v4
+               uses: actions/checkout@v4
             
              - name: build image
                run: docker built -t my-site:v1.0 .
