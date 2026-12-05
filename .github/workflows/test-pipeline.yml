@@ -1,0 +1,32 @@
+name: test-Pipeline
+
+on:
+    push:
+        branches:
+            - main
+    pull_request:
+        branches:
+            - main
+
+jobs:
+    ci:
+        name: ci
+        runs-on: ubuntu-latest
+
+        steps:
+
+             - name: checkout repo
+               run: actions/checkout@v4
+            
+             - name: build image
+               run: docker built -t my-site:v1.0 .
+
+             - name: build container
+               run: docker run -d --name my-site -p 8080:80 my-site:v1.0
+            
+             - name: curl http
+               run: curl -fsS http://localhost:8080/
+            
+             - name: delete test container
+               if: always()
+               run: docker rm -f my-site
